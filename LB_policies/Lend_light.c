@@ -58,23 +58,23 @@ void Lend_light_Init(int meId, int num_procs, int nodeId){
 
 //Setting blocking mode
 	block=_1CPU;
-	if ((blocking=getenv("MXMPI_RECV"))!=NULL){
+/*	if ((blocking=getenv("MXMPI_RECV"))!=NULL){
 		if (strcasecmp(blocking, "blocking")==0){
 			block=MPI_BLOCKING;
 #ifdef debugBasicInfo
 			fprintf(stdout, "DLB: (%d:%d) - MPI blocking mode set to blocking (I will lend all the resources)\n", node, me);
 #endif	
 		}
-	}
+	}*/
 	if(block==_1CPU){
-#ifdef debugBasicInfo 
+/*#ifdef debugBasicInfo 
 		fprintf(stderr, "DLB: (%d:%d) - MPI blocking mode NOT set to blocking\n", node, me);
-#endif	
+#endif	*/
 		if ((blocking=getenv("LB_LEND_MODE"))!=NULL){
-			if (strcasecmp(blocking, "PRIO")==0){
-				block=PRIO;
+			if (strcasecmp(blocking, "BLOCK")==0){
+				block=MPI_BLOCKING;
 #ifdef debugBasicInfo 
-				fprintf(stderr, "DLB (%d:%d) - LEND mode set to PRIO. I will decrease priority when in an MPI call\n", node, me);
+				fprintf(stderr, "DLB (%d:%d) - LEND mode set to BLOCKING. I will lend all the resources when in an MPI call\n", node, me);
 #endif	
 			}
 		}
@@ -140,19 +140,6 @@ void Lend_light_OutOfBlockingCall(void){
 	fprintf(stderr, "DLB DEBUG: (%d:%d) - ACQUIRING %d cpus\n", node, me, cpus);
 #endif
 
-}
-
-void Lend_light_IntoSequentialCode(){
-
-#ifdef debugLend
-	fprintf(stderr, "DLB DEBUG: (%d:%d) - LENDING %d cpus\n", node, me, myCPUS-1);
-#endif
-	releaseCpus(myCPUS-1);
-	setThreads_Lend_light(1);
-}
-
-void Lend_light_OutOfSequentialCode(){
-	Lend_light_OutOfBlockingCall();
 }
 
 /******* Auxiliar Functions Lend_light Balancing Policy ********/
