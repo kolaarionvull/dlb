@@ -57,32 +57,32 @@ void print_version( void )
 
 int main ( int argc, char *argv[] )
 {
-   bool list_help = false;
-   bool list_version = false;
+   bool do_help = false;
+   bool do_version = false;
 
    int i;
    for ( i=1; i<argc; i++ ) {
       if ( strcmp( argv[i], "--help" ) == 0 ||
            strcmp( argv[i], "-h" ) == 0 ) {
-         list_help = true;
+         do_help = true;
       } else if ( strcmp( argv[i], "--version" ) == 0 ||
                   strcmp( argv[i], "-v" ) == 0 ) {
-         list_version = true;
+         do_version = true;
       } else {
          print_usage( argv[0] );
          exit(0);
       }
    }
 
-   if ( !list_help && !list_version ) {
+   if ( !do_help && !do_version ) {
       print_usage( argv[0] );
       exit(0);
    }
 
-   if ( list_help )
+   if ( do_help )
       print_help();
 
-   if ( list_version )
+   if ( do_version )
       print_version();
 
    return 0;
