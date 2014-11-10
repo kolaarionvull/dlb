@@ -34,9 +34,9 @@ extern "C"
 #endif
 
 #pragma pygen start
-void DLB_{MPI_NAME}_enter({FULL_ARGS});
-
+void DLB_{MPI_NAME}_enter({C_PARAMS});
 void DLB_{MPI_NAME}_leave(void);
+
 #pragma pygen end
 
 void DLB_MPI_node_barrier(void);
