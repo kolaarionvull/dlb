@@ -23,13 +23,8 @@
 #define _GNU_SOURCE
 #include <sched.h>
 #include <stdbool.h>
-#include "debug.h"
-
-
-typedef enum {
-    ONE_CPU, // MPI not set to blocking, leave a cpu while in a MPI blockin call
-    BLOCK,   // MPI set to blocking mode
-} blocking_mode_t;
+#include "support/types.h"
+#include "support/debug.h"
 
 
 void parse_env_bool ( const char *env, bool *var, bool default_value );
