@@ -28,10 +28,11 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include <sys/wait.h>
 #include <sys/types.h>
+#include <sys/mman.h>
 #include <signal.h>
+#include <semaphore.h>
 #include "LB_core/DLB_kernel.h"
 #include "LB_comm/shmem_cpuinfo.h"
 #include "LB_comm/shmem_procinfo.h"
@@ -41,6 +42,9 @@
 #include "support/sighandler.h"
 #include "support/mask_utils.h"
 
+#define NUM_SEMS 3
+#define MAX_CHILDS 2
+static sem_t *sem[MAX_CHILDS][NUM_SEMS];
 static int num_cpus;
 
 static pid_t do_child(int id, int num_childs) {
@@ -70,13 +74,13 @@ static pid_t do_child(int id, int num_childs) {
         shmem_procinfo__init();
         shmem_cpuinfo__init();
 
-        i=0;
-        while(i<100) {
-            shmem_procinfo__update(true, true);
-            const struct timespec delay = {0, 10000000L};
-            nanosleep(&delay, NULL);
-            i++;
-        }
+        // Wait until parent process change our mask
+        sem_post(sem[id][0]);
+        sem_wait(sem[id][1]);
+
+        // Update process mask and signal parent
+        shmem_procinfo__update(true, true);
+        sem_post(sem[id][2]);
 
         printf("Child process finishing\n");
 
@@ -85,6 +89,10 @@ static pid_t do_child(int id, int num_childs) {
         shmem_procinfo__finalize();
         unregister_signals();
         options_finalize();
+
+        for (i=0; i<NUM_SEMS; i++) {
+            munmap(sem[i], sizeof(sem_t));
+        }
         _exit(EXIT_SUCCESS);
 
     } else if (child_pid > 0) {
@@ -97,12 +105,35 @@ static pid_t do_child(int id, int num_childs) {
 
 }
 
-static void do_test(int num_childs) {
+static int do_test(int num_childs) {
     pid_t childs[num_childs];
     int i;
     for (i=0; i<num_childs; ++i) {
+
+        /* Create semaphores */
+        int j;
+        for (j=0; j<NUM_SEMS; j++) {
+            sem[i][j] = mmap(NULL, sizeof(sem_t),
+                PROT_READ|PROT_WRITE, MAP_SHARED|MAP_ANONYMOUS, -1, 0);
+            if (sem[i][j] == MAP_FAILED) {
+                perror("mmap");
+                exit(EXIT_FAILURE);
+            }
+            if (sem_init(sem[i][j], 1, 0) < 0 ) {
+                perror("sem_init");
+                exit(EXIT_FAILURE);
+            }
+        }
+
+        /* Do childs */
         printf("Parent doing child %d\n", i);
         childs[i] = do_child(i, num_childs);
+    }
+
+    // Wait for all childs to be initialized
+    printf("Parent waiting...\n");
+    for (i=0; i<num_childs; ++i) {
+        sem_wait(sem[i][0]);
     }
 
     int ncpus = 2;
@@ -124,15 +155,37 @@ static void do_test(int num_childs) {
         exit(EXIT_FAILURE);
     }
 
+    // Signal all childs to let them update their mask
+    for (i=0; i<num_childs; ++i) {
+        sem_post(sem[i][1]);
+    }
+
+    // Wait until all of them have updated it
+    for (i=0; i<num_childs; ++i) {
+        sem_wait(sem[i][2]);
+    }
+
     int status;
     for (i=0; i<num_childs; ++i) {
+        int j;
+        for (j=0; j<NUM_SEMS; j++) {
+            sem_destroy(sem[i][j]);
+            munmap(sem[i][j], sizeof(sem_t));
+        }
         waitpid(childs[i], &status, 0);
     }
+
+    return nelems - ncpus;
 }
 
 int main( int argc, char **argv ) {
-
+    int error = 0;
     num_cpus = sysconf(_SC_NPROCESSORS_ONLN);
-    do_test(2);
-    return 0;
+
+    // This test creates 2 processes and asks for 2 CPUs, so a minimium of 4 CPUs is required
+    if (num_cpus >= 4) {
+        error += do_test(2);
+    }
+
+    return error;
 }
