@@ -41,8 +41,8 @@ static const char* error_msg[] = {
 };
 
 const char* error_get_str(int errnum) {
-    if (errnum > _DLB_ERROR_UPPER_BOUND || errnum < _DLB_ERROR_LOWER_BOUND) {
+    if (errnum >= _DLB_ERROR_UPPER_BOUND || errnum <= _DLB_ERROR_LOWER_BOUND) {
         return "unknown errnum";
     }
-    return error_msg[-errnum + _DLB_ERROR_LOWER_BOUND];
+    return error_msg[-errnum + _DLB_ERROR_UPPER_BOUND - 1];
 }
