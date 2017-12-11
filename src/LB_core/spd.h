@@ -31,6 +31,7 @@
 
 typedef struct SubProcessDescriptor {
     pid_t id;
+    bool dlb_initialized;
     bool dlb_enabled;
     cpu_set_t process_mask;
     cpu_set_t active_mask;
