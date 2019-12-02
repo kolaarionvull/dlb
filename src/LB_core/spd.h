@@ -21,6 +21,7 @@
 #define SPD_H
 
 #include "LB_core/lb_funcs.h"
+
 #include "LB_numThreads/numThreads.h"
 #include "support/options.h"
 #include "support/types.h"
@@ -41,6 +42,9 @@ typedef struct SubProcessDescriptor {
     policy_t lb_policy;
     balance_policy_t lb_funcs;
     void *lewi_info;
+    bool talp_enabled;
+    bool talp_initialized;
+    void *talp_info;
 } subprocess_descriptor_t;
 
 extern __thread subprocess_descriptor_t *thread_spd;

@@ -30,6 +30,8 @@ int64_t get_time_in_ns(void);
 int diff_time( struct timespec init, struct timespec end, struct timespec* diff );
 void add_time( struct timespec t1, struct timespec t2, struct timespec* sum );
 void mult_time( struct timespec t1, int factor, struct timespec* prod );
+void diff_time_mult(struct timespec* time, int mult_factor,  struct timespec * result);
+
 void reset( struct timespec *t1 );
 double to_secs( struct timespec t1 );
 int64_t to_nsecs( const struct timespec *ts );
