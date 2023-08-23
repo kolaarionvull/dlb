@@ -43,6 +43,7 @@ typedef struct SubProcessDescriptor {
     balance_policy_t lb_funcs;
     void *lewi_info;
     void *talp_info;
+    void *barrier_info;
 } subprocess_descriptor_t;
 
 extern __thread subprocess_descriptor_t *thread_spd;
