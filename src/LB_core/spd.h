@@ -41,6 +41,7 @@ typedef struct SubProcessDescriptor {
     pm_interface_t pm;
     policy_t lb_policy;
     balance_policy_t lb_funcs;
+    unsigned int lewi_ncpus;
     void *lewi_info;
     void *talp_info;
     void *barrier_info;
