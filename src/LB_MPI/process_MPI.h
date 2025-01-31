@@ -43,5 +43,6 @@ void process_MPI__finalize(void);
 MPI_Comm getWorldComm(void);
 MPI_Comm getNodeComm(void);
 MPI_Comm getInterNodeComm(void);
+MPI_Datatype get_mpi_int64_type(void);
 
 #endif //PROCESS_MPI_H
