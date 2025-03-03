@@ -19,17 +19,19 @@
 
 #include "apis/dlb.h"
 #include "support/debug.h"
+#include "support/dlb_common.h"
 
 #define DLB_API_F_ALIAS( NameF, Params) \
-    void NameF##_ Params __attribute__((alias(#NameF))); \
-    void NameF##__ Params __attribute__((alias(#NameF)))
+    DLB_EXPORT_SYMBOL void NameF##_ Params __attribute__((alias(#NameF))); \
+    DLB_EXPORT_SYMBOL void NameF##__ Params __attribute__((alias(#NameF)))
 
-#pragma GCC visibility push(default)
 
 #ifdef MPI_LIB
 #include <mpi.h>
 #include "LB_MPI/process_MPI.h"
 void mpi_barrier_(MPI_Comm *, int *) __attribute__((weak));
+
+DLB_EXPORT_SYMBOL
 void dlb_mpi_node_barrier(void)  {
     if (is_mpi_ready()) {
         int ierror;
@@ -42,8 +44,6 @@ void dlb_mpi_node_barrier(void)  {
     }
 }
 #else
-void dlb_mpi_node_barrier(void)  {}
+DLB_EXPORT_SYMBOL void dlb_mpi_node_barrier(void)  {}
 #endif
 DLB_API_F_ALIAS(dlb_mpi_node_barrier, (void));
-
-#pragma GCC visibility pop
