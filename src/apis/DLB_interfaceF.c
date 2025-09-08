@@ -21,7 +21,7 @@
 
 #ifdef MPI_LIB
 #include <mpi.h>
-#include "LB_MPI/process_MPI.h"
+#include "mpi/mpi_core.h"
 void mpi_barrier_(MPI_Comm *, int *) __attribute__((weak));
 
 DLB_EXPORT_SYMBOL
